@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela FC</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="marca">
+        <span class="bola">⚽</span>
+        <div>
+          <h1 id="nome-campeonato">Tabela FC</h1>
+          <small>Campeonato de futsal: tabela, jogos e mata-mata</small>
+        </div>
+      </div>
+      <nav class="abas">
+        <button class="aba ativa" data-aba="classificacao">Classificação</button>
+        <button class="aba" data-aba="jogos">Jogos</button>
+        <button class="aba" data-aba="matamata">Mata-mata</button>
+        <button class="aba" data-aba="times">Times</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- CLASSIFICAÇÃO -->
+    <section id="classificacao" class="painel ativo">
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2>Classificação</h2>
+        </div>
+        <div class="tabela-wrapper">
+          <table class="tabela-classificacao">
+            <thead>
+              <tr>
+                <th class="col-pos">#</th>
+                <th class="col-time">Time</th>
+                <th title="Pontos">P</th>
+                <th title="Jogos">J</th>
+                <th title="Vitórias">V</th>
+                <th title="Empates">E</th>
+                <th title="Derrotas">D</th>
+                <th title="Gols pró">GP</th>
+                <th title="Gols contra">GC</th>
+                <th title="Saldo de gols">SG</th>
+                <th title="Aproveitamento">%</th>
+                <th class="col-ultimos">Últimos 5</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-classificacao"></tbody>
+          </table>
+        </div>
+        <div class="legenda">
+          <span><i class="faixa faixa-classificado"></i> Semifinal (G4)</span>
+          <span><i class="faixa faixa-rebaixado"></i> Rebaixamento (Z2)</span>
+          <span class="criterios">Critérios de desempate: pontos, vitórias, saldo de gols, gols pró, confronto direto.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOGOS -->
+    <section id="jogos" class="painel">
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2>Jogos</h2>
+          <div class="acoes-jogos">
+            <label class="check">
+              <input type="checkbox" id="chk-returno" checked> Turno e returno
+            </label>
+            <button id="btn-gerar" class="btn btn-primario">Gerar tabela de jogos</button>
+          </div>
+        </div>
+
+        <div id="jogos-vazio" class="vazio">
+          Cadastre pelo menos 2 times e clique em <b>Gerar tabela de jogos</b>.
+        </div>
+
+        <div id="area-jogos" class="oculto">
+          <div class="navegador-rodada">
+            <button id="rodada-anterior" class="btn btn-icone" aria-label="Rodada anterior">‹</button>
+            <select id="select-rodada"></select>
+            <button id="rodada-proxima" class="btn btn-icone" aria-label="Próxima rodada">›</button>
+          </div>
+          <ul id="lista-jogos" class="lista-jogos"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATA-MATA -->
+    <section id="matamata" class="painel">
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2>Semifinal e Final</h2>
+          <div class="acoes-jogos">
+            <button id="btn-gerar-matamata" class="btn btn-primario">Gerar semifinais com o G4</button>
+            <button id="btn-cancelar-matamata" class="btn btn-perigo oculto">Desfazer mata-mata</button>
+          </div>
+        </div>
+
+        <div id="matamata-vazio" class="vazio">
+          Quando a fase de pontos terminar, clique em <b>Gerar semifinais com o G4</b>.<br>
+          Os confrontos são <b>1º × 4º</b> e <b>2º × 3º</b>, em jogo único. Se empatar, a vaga é decidida nos pênaltis.
+        </div>
+
+        <div id="area-matamata" class="oculto">
+          <div id="campeao" class="campeao oculto"></div>
+          <div class="chave" id="chave">
+            <div class="coluna-chave">
+              <h3>Semifinais</h3>
+              <div id="slot-semi0"></div>
+              <div id="slot-semi1"></div>
+            </div>
+            <div class="coluna-chave coluna-final">
+              <h3>Final</h3>
+              <div id="slot-final"></div>
+              <h3 class="titulo-terceiro">Disputa de 3º lugar</h3>
+              <div id="slot-terceiro"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMES -->
+    <section id="times" class="painel">
+      <div class="grade-times">
+        <div class="cartao">
+          <div class="cartao-cabecalho">
+            <h2 id="titulo-form">Novo time</h2>
+          </div>
+          <form id="form-time" class="form" autocomplete="off">
+            <input type="hidden" id="time-id">
+            <label>
+              Nome do time
+              <input type="text" id="time-nome" required maxlength="40" placeholder="Ex.: Unidos da Vila">
+            </label>
+            <label>
+              Sigla
+              <input type="text" id="time-sigla" required maxlength="3" placeholder="UNV">
+            </label>
+            <label>
+              Cor
+              <input type="color" id="time-cor" value="#1e88e5">
+            </label>
+            <div class="form-acoes">
+              <button type="submit" class="btn btn-primario" id="btn-salvar-time">Adicionar</button>
+              <button type="button" class="btn btn-secundario oculto" id="btn-cancelar-edicao">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <div class="cartao-cabecalho">
+            <h2>Times cadastrados <span id="contador-times" class="contador">0</span></h2>
+          </div>
+          <ul id="lista-times" class="lista-times"></ul>
+          <div id="times-vazio" class="vazio">Nenhum time cadastrado ainda.</div>
+          <div class="zona-perigo">
+            <button id="btn-exemplo" class="btn btn-secundario">Carregar times de exemplo</button>
+            <button id="btn-resetar" class="btn btn-perigo">Apagar tudo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
