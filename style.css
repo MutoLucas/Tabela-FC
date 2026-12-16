@@ -41,6 +41,22 @@ body {
 .marca small { opacity: .8; }
 .bola { font-size: 2rem; }
 
+.categorias { display: flex; gap: 8px; margin-top: 16px; }
+.categoria {
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .35);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 99px;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.categoria:hover { background: rgba(255, 255, 255, .22); }
+.categoria.ativa { background: var(--destaque); border-color: var(--destaque); color: #3d2f00; }
+.nome-categoria { color: var(--primaria); }
+.nome-categoria::before { content: "· "; color: var(--texto-suave); }
+
 .abas { display: flex; gap: 4px; margin-top: 16px; }
 .aba {
   background: transparent;

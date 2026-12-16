@@ -16,6 +16,7 @@
           <small>Campeonato de futsal: tabela, jogos e mata-mata</small>
         </div>
       </div>
+      <div id="categorias" class="categorias" role="group" aria-label="Categoria"></div>
       <nav class="abas">
         <button class="aba ativa" data-aba="classificacao">Classificação</button>
         <button class="aba" data-aba="jogos">Jogos</button>
@@ -30,7 +31,7 @@
     <section id="classificacao" class="painel ativo">
       <div class="cartao">
         <div class="cartao-cabecalho">
-          <h2>Classificação</h2>
+          <h2>Classificação <span class="nome-categoria"></span></h2>
         </div>
         <div class="tabela-wrapper">
           <table class="tabela-classificacao">
@@ -65,7 +66,7 @@
     <section id="jogos" class="painel">
       <div class="cartao">
         <div class="cartao-cabecalho">
-          <h2>Jogos</h2>
+          <h2>Jogos <span class="nome-categoria"></span></h2>
           <div class="acoes-jogos">
             <label class="check">
               <input type="checkbox" id="chk-returno" checked> Turno e returno
@@ -93,7 +94,7 @@
     <section id="matamata" class="painel">
       <div class="cartao">
         <div class="cartao-cabecalho">
-          <h2>Semifinal e Final</h2>
+          <h2>Semifinal e Final <span class="nome-categoria"></span></h2>
           <div class="acoes-jogos">
             <button id="btn-gerar-matamata" class="btn btn-primario">Gerar semifinais com o G4</button>
             <button id="btn-cancelar-matamata" class="btn btn-perigo oculto">Desfazer mata-mata</button>
@@ -154,13 +155,13 @@
 
         <div class="cartao">
           <div class="cartao-cabecalho">
-            <h2>Times cadastrados <span id="contador-times" class="contador">0</span></h2>
+            <h2>Times cadastrados <span class="nome-categoria"></span> <span id="contador-times" class="contador">0</span></h2>
           </div>
           <ul id="lista-times" class="lista-times"></ul>
           <div id="times-vazio" class="vazio">Nenhum time cadastrado ainda.</div>
           <div class="zona-perigo">
             <button id="btn-exemplo" class="btn btn-secundario">Carregar times de exemplo</button>
-            <button id="btn-resetar" class="btn btn-perigo">Apagar tudo</button>
+            <button id="btn-resetar" class="btn btn-perigo">Apagar categoria</button>
           </div>
         </div>
       </div>

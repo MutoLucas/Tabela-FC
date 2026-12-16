@@ -3,28 +3,55 @@
    Dados salvos no localStorage do navegador.
    ========================================================= */
 
-const CHAVE_STORAGE = 'campeonato-futsal-v1';
+const CHAVE_STORAGE = 'tabela-fc-v2';
+const CHAVE_ANTIGA = 'campeonato-futsal-v1'; // versão sem categorias
+const CATEGORIAS = [
+  { id: 'sub13', nome: 'Sub-13' },
+  { id: 'sub15', nome: 'Sub-15' },
+  { id: 'sub17', nome: 'Sub-17' },
+];
 const PONTOS = { vitoria: 3, empate: 1, derrota: 0 };
 const QTD_CLASSIFICADOS = 4; // G4
 const QTD_REBAIXADOS = 2;    // Z2
 
-let estado = carregar();
+// dados = tudo que é salvo; estado = times, jogos e mata-mata da categoria aberta
+const dados = carregar();
+let estado = dados.categorias[dados.categoriaAtual];
 let rodadaAtual = 1;
 
 /* ---------------- Persistência ---------------- */
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_STORAGE));
-    if (salvo && Array.isArray(salvo.times) && Array.isArray(salvo.jogos)) {
-      salvo.mataMata = salvo.mataMata || null;
-      return salvo;
-    }
-  } catch (e) { /* ignora dados corrompidos */ }
+function categoriaVazia() {
   return { times: [], jogos: [], mataMata: null };
 }
 
+function lerStorage(chave) {
+  try {
+    return JSON.parse(localStorage.getItem(chave));
+  } catch (e) {
+    return null; // ignora dados corrompidos
+  }
+}
+
+function normalizarCategoria(c) {
+  if (!c || !Array.isArray(c.times) || !Array.isArray(c.jogos)) return categoriaVazia();
+  return { times: c.times, jogos: c.jogos, mataMata: c.mataMata || null };
+}
+
+function carregar() {
+  const salvo = lerStorage(CHAVE_STORAGE);
+  // Sem dados novos: aproveita o campeonato da versão antiga na primeira categoria
+  const origem = (salvo && salvo.categorias) || { [CATEGORIAS[0].id]: lerStorage(CHAVE_ANTIGA) };
+
+  const categorias = {};
+  CATEGORIAS.forEach(({ id }) => { categorias[id] = normalizarCategoria(origem[id]); });
+
+  const atual = salvo && categorias[salvo.categoriaAtual] ? salvo.categoriaAtual : CATEGORIAS[0].id;
+  return { categoriaAtual: atual, categorias };
+}
+
 function salvar() {
-  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado));
+  dados.categorias[dados.categoriaAtual] = estado;
+  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
 }
 
 /* ---------------- Utilidades ---------------- */
@@ -55,6 +82,29 @@ function toast(msg) {
 }
 
 const jogoFinalizado = (j) => Number.isInteger(j.golsMandante) && Number.isInteger(j.golsVisitante);
+
+/* ---------------- Categorias ---------------- */
+const nomeCategoria = () => CATEGORIAS.find((c) => c.id === dados.categoriaAtual).nome;
+
+function renderizarCategorias() {
+  $('#categorias').innerHTML = CATEGORIAS.map(({ id, nome }) => {
+    const ativa = id === dados.categoriaAtual;
+    return `<button class="categoria ${ativa ? 'ativa' : ''}" data-categoria="${id}" aria-pressed="${ativa}">${nome}</button>`;
+  }).join('');
+  document.querySelectorAll('.nome-categoria').forEach((el) => { el.textContent = nomeCategoria(); });
+}
+
+$('#categorias').addEventListener('click', (e) => {
+  const botao = e.target.closest('[data-categoria]');
+  if (!botao || botao.dataset.categoria === dados.categoriaAtual) return;
+  dados.categoriaAtual = botao.dataset.categoria;
+  estado = dados.categorias[dados.categoriaAtual];
+  rodadaAtual = primeiraRodadaPendente();
+  salvar();
+  limparFormulario(); // descarta edição de time da categoria anterior
+  renderizarTudo();
+  $(`[data-categoria="${dados.categoriaAtual}"]`).focus();
+});
 
 /* ---------------- Abas ---------------- */
 document.querySelectorAll('.aba').forEach((botao) => {
@@ -196,7 +246,7 @@ function renderizarTimes() {
 }
 
 $('#btn-exemplo').addEventListener('click', () => {
-  if (estado.times.length && !confirm('Isso vai substituir todos os times e jogos atuais. Continuar?')) return;
+  if (estado.times.length && !confirm(`Isso vai substituir todos os times e jogos do ${nomeCategoria()}. Continuar?`)) return;
   const exemplos = [
     ['Leões do Bairro', 'LEO', '#f9a825'], ['Unidos da Vila', 'UNV', '#1e88e5'],
     ['Real Quadra', 'RQD', '#8e24aa'], ['Atlético Centro', 'ATC', '#e53935'],
@@ -210,13 +260,13 @@ $('#btn-exemplo').addEventListener('click', () => {
 });
 
 $('#btn-resetar').addEventListener('click', () => {
-  if (!confirm('Apagar TODOS os times, jogos e resultados? Essa ação não pode ser desfeita.')) return;
-  estado = { times: [], jogos: [], mataMata: null };
+  if (!confirm(`Apagar TODOS os times, jogos e resultados do ${nomeCategoria()}? As outras categorias não mudam. Essa ação não pode ser desfeita.`)) return;
+  estado = categoriaVazia();
   rodadaAtual = 1;
   salvar();
   limparFormulario();
   renderizarTudo();
-  toast('Todos os dados foram apagados.');
+  toast(`Dados do ${nomeCategoria()} apagados.`);
 });
 
 /* =========================================================
@@ -785,6 +835,7 @@ $('#chave').addEventListener('change', (e) => {
 
 /* ---------------- Render geral ---------------- */
 function renderizarTudo() {
+  renderizarCategorias();
   renderizarTimes();
   renderizarJogos();
   renderizarClassificacao();
